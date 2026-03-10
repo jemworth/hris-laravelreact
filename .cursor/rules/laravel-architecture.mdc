@@ -1,0 +1,152 @@
+---
+description: Laravel architecture pattern - Controllers, Form Requests, Services, Repositories
+globs: app/Http/Controllers/**/*.php,app/Services/**/*.php,app/Repositories/**/*.php,app/Http/Requests/**/*.php
+alwaysApply: true
+---
+
+# Laravel Architecture Pattern
+
+When creating or modifying features, follow this layered structure:
+
+## Layer Responsibilities
+
+| Layer | Responsibility | No |
+|-------|----------------|-----|
+| **Controllers** | Route handling, delegate to Services, return responses | No validation, no queries, no business logic |
+| **Form Requests** | All validation rules | One per create/update action |
+| **Services** | All business logic, orchestration | No direct queries |
+| **Repositories** | All database queries (Eloquent) | No business logic |
+
+## Controllers
+
+- Use Form Request classes for validation (never `$request->validate()` in controller)
+- Delegate all logic to Services
+- Keep controllers thin: receive request → call service → return response
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreExampleRequest;
+use App\Services\ExampleService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+
+/**
+ * Controller for Example resource.
+ */
+class ExampleController extends Controller
+{
+    public function __construct(
+        protected ExampleService $exampleService
+    ) {}
+
+    /**
+     * Store a new example.
+     */
+    public function store(StoreExampleRequest $request): RedirectResponse
+    {
+        $this->exampleService->create($request->validated());
+        return redirect()->route('examples.index')->with('success', 'Created.');
+    }
+}
+```
+
+## Form Requests
+
+- Put all validation rules in `rules()` method
+- Use `prepareForValidation()` for normalization
+- Add docblocks
+
+```php
+<?php
+
+namespace App\Http\Requests;
+
+/**
+ * Form request for storing an example.
+ */
+class StoreExampleRequest extends BaseFormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'name' => 'required|string|max:255',
+        ];
+    }
+}
+```
+
+## Services
+
+- All business logic lives here
+- Call Repositories for data access
+- No Eloquent or DB facade in Services; use Repository methods
+
+```php
+<?php
+
+namespace App\Services;
+
+use App\Repositories\ExampleRepository;
+
+/**
+ * Service for Example business logic.
+ */
+class ExampleService
+{
+    public function __construct(
+        protected ExampleRepository $repository
+    ) {}
+
+    /**
+     * Create a new example with business rules applied.
+     */
+    public function create(array $data): Example
+    {
+        // Business logic here
+        return $this->repository->create($data);
+    }
+}
+```
+
+## Repositories
+
+- All Eloquent queries and DB operations
+- Return models or collections
+- No business logic
+
+```php
+<?php
+
+namespace App\Repositories;
+
+use App\Models\Example;
+
+/**
+ * Repository for Example data access.
+ */
+class ExampleRepository
+{
+    /**
+     * Create a new example record.
+     */
+    public function create(array $data): Example
+    {
+        return Example::create($data);
+    }
+}
+```
+
+## Imports and Docblocks
+
+- **Imports**: All `use` statements at the top of the file, outside the class
+- **Docblocks**: Add to every class and public method
+  - Class: Brief description of responsibility
+  - Method: Description, `@param`, `@return` where applicable

@@ -1,0 +1,28 @@
+/**
+ * Payroll & Payslip styles
+ */
+.payslip-card {
+    max-width: 700px;
+}
+
+@media print {
+    .sidebar,
+    header,
+    .breadcrumb,
+    .btn,
+    .detail-actions,
+    .page-toolbar,
+    .page-pagination,
+    #sidebarOverlay {
+        display: none !important;
+    }
+
+    #mainContent {
+        margin-left: 0 !important;
+    }
+
+    .payslip-card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+}

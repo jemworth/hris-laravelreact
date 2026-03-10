@@ -1,0 +1,78 @@
+---
+description: Frontend - separate CSS and JavaScript from Blade files
+globs: resources/views/**/*.blade.php,public/css/**/*.css,public/js/**/*.js
+alwaysApply: true
+---
+
+# Frontend - Blade, CSS, and JavaScript
+
+When creating or modifying views, keep Blade files clean by separating styles and scripts.
+
+## Rule: No Inline CSS or JavaScript in Blade
+
+- **CSS**: Use separate `.css` files in `public/css/` or `resources/css/`
+- **JavaScript**: Use separate `.js` files in `public/js/` or `resources/js/`
+- **Blade**: Only structure, data binding, and asset references
+
+## Blade File Structure
+
+```blade
+@extends('layouts.app')
+@section('title', 'Page Title')
+
+@section('content')
+<div class="my-component">
+    {{-- Markup only --}}
+</div>
+@endsection
+
+@push('styles')
+<link href="{{ asset('css/my-feature.css') }}" rel="stylesheet">
+@endpush
+
+@push('scripts')
+<script src="{{ asset('js/my-feature.js') }}"></script>
+@endpush
+```
+
+## Separate Files
+
+| Type | Location | Example |
+|------|----------|---------|
+| Page-specific CSS | `public/css/feature-name.css` | `public/css/blotter.css` |
+| Page-specific JS | `public/js/feature-name.js` | `public/js/blotter.js` |
+| Shared CSS | `public/css/bmis.css` or layout | Already in layout |
+| Shared JS | `public/js/bmis.js` or layout | Already in layout |
+
+## Avoid in Blade
+
+```blade
+{{-- ❌ BAD: Inline styles --}}
+<div style="color: red; padding: 10px;">...</div>
+
+{{-- ❌ BAD: Inline script --}}
+<script>
+    document.getElementById('x').addEventListener('click', function() { ... });
+</script>
+
+{{-- ❌ BAD: <style> block --}}
+<style>
+    .my-class { color: blue; }
+</style>
+```
+
+## Prefer
+
+```blade
+{{-- ✅ GOOD: Class from separate CSS file --}}
+<div class="my-component">...</div>
+
+{{-- ✅ GOOD: Script from separate JS file --}}
+@push('scripts')
+<script src="{{ asset('js/my-feature.js') }}"></script>
+@endpush
+```
+
+## When Inline Is Unavoidable
+
+For tiny one-off values (e.g. dynamic color from DB), prefer data attributes and let the separate JS/CSS read them. If truly minimal, document why inline was used.

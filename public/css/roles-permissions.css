@@ -1,0 +1,10 @@
+/**
+ * Roles & Permissions matrix styles (BMIS-style).
+ */
+.roles-permissions-matrix .permission-col { min-width: 220px; }
+.roles-permissions-matrix .role-col { min-width: 100px; }
+.roles-permissions-matrix .role-col input { cursor: pointer; }
+.roles-permissions-matrix tbody tr:hover { background-color: rgba(0,0,0,.02); }
+.roles-permissions-matrix .module-header td { font-size: 0.8rem; }
+.cursor-pointer { cursor: pointer; }
+.roles-permissions-matrix .sticky-top { position: sticky; top: 0; z-index: 1; }
